@@ -63,7 +63,8 @@ def calculate_geometric_contributions(
 
     periodic_return = effective_period_rate(annual_return, periods_per_year)
     return_factor = 1 + periodic_return
-    contribution_factor = 1 + growth_rate
+    periodic_growth = effective_period_rate(growth_rate, periods_per_year)
+    contribution_factor = 1 + periodic_growth
     balance = 0.0
     total_contributed = 0.0
     last_contribution = 0.0
