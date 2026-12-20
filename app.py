@@ -88,7 +88,7 @@ else:
     ]
     chart = (
         alt.Chart(alt.Data(values=chart_data))
-        .transform_fold(["Capital", "Aportado"], as_["Serie", "Euros"])
+        .transform_fold(["Capital", "Aportado"], as_= ["Serie", "Euros"])
         .mark_line()
         .encode(
             x=alt.X("Período:Q", title="Período"),
