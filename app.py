@@ -1,7 +1,7 @@
 import altair as alt
 import streamlit as st
 
-from finance import calculate_geometric_contributions
+from finance import PERIODS_PER_YEAR, calculate_geometric_contributions
 
 
 def format_euros(value: float) -> str:
@@ -82,26 +82,28 @@ else:
     first_metric_row[1].metric("Total aportado", format_euros(result.total_contributed), border=True)
     first_metric_row[2].metric("Intereses generados", format_euros(result.profit), border=True)
 
+    periods_per_year = PERIODS_PER_YEAR[periodicity]
     chart_data = [
         {
-            "Período": snapshot.period,
+            "Año": snapshot.period / periods_per_year,
             "Capital": snapshot.balance,
             "Aportado": snapshot.contributed,
             "Capital (€)": format_euros(snapshot.balance),
             "Aportado (€)": format_euros(snapshot.contributed),
         }
         for snapshot in result.history
+        if snapshot.period % periods_per_year == 0 or snapshot.period == result.period_count
     ]
     source = alt.Chart(alt.Data(values=chart_data))
     hover = alt.selection_point(
         name="period_hover",
         nearest=True,
         on="pointermove",
-        fields=["Período"],
+        fields=["Año"],
         empty=False,
     )
-    x_axis = alt.X("Período:Q", title="Período", axis=alt.Axis(tickMinStep=1, gridColor="#263449"))
-    y_axis = alt.Y("Euros:Q", title="Euros", axis=alt.Axis(format=",.0f", gridColor="#263449"))
+    x_axis = alt.X("Año:Q", title="Años", axis=alt.Axis(tickMinStep=1, format=".0f", gridColor="#dfe5ec"))
+    y_axis = alt.Y("Euros:Q", title="Euros", axis=alt.Axis(format=",.0f", gridColor="#dfe5ec"))
     series = ["Aportado", "Capital"]
     colors = ["#8b5cf6", "#38bdf8"]
 
@@ -112,7 +114,6 @@ else:
             x=x_axis,
             y=y_axis,
             color=alt.Color("Serie:N", title=None, scale=alt.Scale(domain=series, range=colors), legend=alt.Legend(orient="top", direction="horizontal")),
-            order=alt.Order("Período:Q"),
         )
     )
     areas = (
@@ -129,7 +130,7 @@ else:
         .encode(
             x=x_axis,
             tooltip=[
-                alt.Tooltip("Período:Q", title="Período", format=".0f"),
+                alt.Tooltip("Año:Q", title="Años", format=".0f"),
                 alt.Tooltip("Capital (€):N", title="Capital"),
                 alt.Tooltip("Aportado (€):N", title="Aportado"),
             ],
@@ -137,7 +138,7 @@ else:
         .add_params(hover)
     )
     cursor = (
-        source.mark_rule(color="#a7b0bf", strokeDash=[4, 4])
+        source.mark_rule(color="#6b7280", strokeDash=[4, 4])
         .encode(x=x_axis)
         .transform_filter(hover)
     )
@@ -145,7 +146,7 @@ else:
         alt.layer(areas, lines, cursor, hover_points)
         .properties(height=380)
         .configure_view(stroke=None)
-        .configure_axis(labelColor="#9eacc0", titleColor="#9eacc0")
-        .configure(background="#0b111d")
+        .configure_axis(labelColor="#4b5563", titleColor="#374151")
+        .configure(background="#ffffff")
     )
-    st.altair_chart(chart, width="stretch", theme="streamlit", alt="Evolución del capital y de las aportaciones")
+    st.altair_chart(chart, width="stretch", theme="streamlit", alt="Evolución anual del capital y de las aportaciones")
